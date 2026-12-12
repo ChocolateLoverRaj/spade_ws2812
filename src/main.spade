@@ -1,5 +1,3 @@
-use ready_valid::Rv;
-
 pub struct Pixel {
     r: uint<8>,
     g: uint<8>,
@@ -81,7 +79,7 @@ pub struct Config<#uint N> {
 }
 
 pub entity ws2812_output<#uint N>(clk: clock, rst: bool, rv: Rv<Request>, config: Config<N>) -> bool {
-    let Rv { _data: request, ready } = rv;
+    let Rv { _payload: request, is_ready: ready } = rv;
 
 
     reg(clk) state:  State<N> reset(rst: State::Idle) = match (state, request) {
