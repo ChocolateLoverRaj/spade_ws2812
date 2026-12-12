@@ -76,8 +76,9 @@ pub struct Config<#uint N> {
     // Must be within ±150ns
     t_600_ns: uint<N>,
     // RES (reset time)
-    // Must be at least 50μs
-    t_50_us: uint<N>
+    // Must be at least 280μs to work with all LEDs, though some
+    // tollerate this being only 50us
+    t_280_us: uint<N>
 }
 
 pub entity ws2812_output<#uint N>(clk: clock, rst: bool, rv: Rv<Request>, config: Config<N>) -> bool {
@@ -86,7 +87,7 @@ pub entity ws2812_output<#uint N>(clk: clock, rst: bool, rv: Rv<Request>, config
 
     reg(clk) state:  State<N> reset(rst: State::Idle) = match (state, request) {
         (State::Idle, Some(Request::SendPixel { pixel })) => config.send_bit_initial(pixel, 0),
-        (State::Idle, Some(Request::SendReset)) => State::SendReset { cycles_left: config.t_50_us -. 1 },
+        (State::Idle, Some(Request::SendReset)) => State::SendReset { cycles_left: config.t_280_us -. 1 },
         (State::Idle, None) => State::Idle,
         (State::SendBit { pixel, bit, cycles_left }, request) => if cycles_left == 0 {
             if bit == 23 {
